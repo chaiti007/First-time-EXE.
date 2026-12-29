@@ -1,0 +1,75 @@
+name: Build macOS DMG
+
+on:
+  workflow_dispatch:
+
+jobs:
+  dmg:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+
+      - name: Unpack images
+        run: |
+          SZ=$(command -v 7z || command -v 7zz || { brew install sevenzip >&2; command -v 7zz; })
+          "$SZ" x images.7z -oextracted
+          mkdir -p images
+          find extracted -type f -name 'image*.jpg' ! -name '._*' -exec cp {} images/ \;
+          ls images
+
+      # These edits apply only to this temporary build copy, not to your repo
+      - name: Prepare sources
+        run: |
+          sed -i '' -e '/^import Test/d' -e '/^import QtQuick.Studio/d' *.qml
+          sed -i '' 's/qputenv("QML_XHR_ALLOW_FILE_READ", "1");/&\
+              qputenv("QT_QUICK_CONTROLS_STYLE", "Basic");/' main.cpp
+
+          cat > CMakeLists.txt <<'EOF'
+          cmake_minimum_required(VERSION 3.21)
+          project(QuizApp VERSION 1.0.0 LANGUAGES CXX)
+          set(CMAKE_CXX_STANDARD 17)
+
+          find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2)
+          qt_standard_project_setup()
+
+          qt_add_executable(QuizApp MACOSX_BUNDLE main.cpp)
+          qt_add_qml_module(QuizApp
+              URI TestContent
+              VERSION 1.0
+              RESOURCE_PREFIX /qt/qml
+              QML_FILES
+                  App.qml
+                  Screen01.qml Screen01Form.ui.qml
+                  Screen02.qml Screen02Form.ui.qml
+                  Screen03.qml Screen03Form.ui.qml
+                  Screen04.qml Screen04Form.ui.qml
+              RESOURCES
+                  questions.json
+                  images/image.jpg images/image2.jpg
+                  images/image3.jpg images/image4.jpg
+          )
+          target_link_libraries(QuizApp PRIVATE Qt6::Quick Qt6::QuickControls2)
+          EOF
+
+      - name: Build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64"
+          cmake --build build --parallel
+
+      - name: Package DMG
+        run: |
+          macdeployqt build/QuizApp.app -qmldir="$PWD"
+          codesign --force --deep --sign - build/QuizApp.app
+          mkdir dmg
+          cp -R build/QuizApp.app dmg/
+          ln -s /Applications dmg/Applications
+          hdiutil create -volname "Project QUIZ" -srcfolder dmg -ov -format UDZO QuizApp-1.0.0-mac.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuizApp-mac
+          path: QuizApp-1.0.0-mac.dmg
