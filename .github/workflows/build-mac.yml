@@ -49,7 +49,7 @@ jobs:
                   Screen04.qml Screen04Form.ui.qml
               RESOURCES
                   questions.json
-                  images/image.jpg images/image2.jpg
+                  images/image2.jpg
                   images/image3.jpg images/image4.jpg
           )
           target_link_libraries(QuizApp PRIVATE Qt6::Quick Qt6::QuickControls2)
