@@ -7,7 +7,7 @@ Screen04Form {
     // Properties passed from Screen03 when pushed onto the StackView
     property int finalScore: 0
     property int totalQuestions: 5
-    property int totalTimeSconds: 0
+    property int totalTimeSeconds: 0
 
     function formatTime(seconds) {
         var mins = Math.floor(seconds / 60);
@@ -18,7 +18,7 @@ Screen04Form {
     Component.onCompleted: {
         label0.text = finalScore;
         label1.text = totalQuestions-finalScore;
-        label2.text = formatTime(totalTimeSconds);
+        label2.text = formatTime(totalTimeSeconds);
         button.text = "Back to Subjects";
     }
 

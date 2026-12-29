@@ -53,9 +53,9 @@ Screen03Form {
         }
     }
     bg0Color: selectedChoices.indexOf(0) !== -1 ? "#27ae60" : "#2c3e50"
-    bg1Color: selectedChoices.indexOf(1) !== -1 ? "#27ae60" : "#27ae60"
-    bg2Color: selectedChoices.indexOf(2) !== -1 ? "#27ae60" : "#27ae60"
-    bg3Color: selectedChoices.indexOf(3) !== -1 ? "#27ae60" : "#27ae60"
+    bg1Color: selectedChoices.indexOf(1) !== -1 ? "#27ae60" : "#2c3e50"
+    bg2Color: selectedChoices.indexOf(2) !== -1 ? "#27ae60" : "#2c3e50"
+    bg3Color: selectedChoices.indexOf(3) !== -1 ? "#27ae60" : "#2c3e50"
 
     // Helper to check if two arrays match regardless of order
     function arraysEqual(a, b) {
